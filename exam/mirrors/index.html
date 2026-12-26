@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电压余度与共源共栅电流镜 · 模拟 CMOS</title><style>
+.topic-jumps{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0 16px;font:600 14px/1.65 'Microsoft YaHei',sans-serif}.topic-jumps a{color:#11665f;text-decoration:underline;text-decoration-color:#91bcb2;text-underline-offset:4px}.topic-jumps a:hover{color:#8a460e}#top .more-cmos{padding:16px 0 6px}#top .more-cmos .topic-jumps{margin-bottom:6px}@media print{.more-cmos,.topic-jumps{display:none}}
+:root{--foreground:#18364b;--background:#fff;--orange:#ba4518;--viz-series-1:#007667;--viz-series-2:#b44613;--viz-series-3:#1557b1;--font-size-base:16px}*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:var(--foreground);font:16px/1.8 'Microsoft YaHei',sans-serif}main{max-width:860px;margin:24px auto;background:#fff;padding:40px 64px}header{border-top:4px solid var(--foreground);padding-top:12px}h1{font-size:clamp(24px,4vw,32px);margin:20px 0 8px}h2{font-size:21px;line-height:1.55;margin:0 0 10px}section{border-top:1px solid #d5e2e8;margin-top:30px;padding:22px 0 0}p{margin:10px 0 18px}.text-muted{color:#496478}.text-small{font-size:14px}input{width:100%;accent-color:#007667}.tabular-nums{font-variant-numeric:tabular-nums}output{color:#1557b1}a{color:#11665f}.result,.howmuch{padding:10px;background:#f0f7f6}#cascode-voltage-sweep .sweep-top{padding-right:0!important}#cascode-voltage-sweep .wires{overflow:visible}#cascode-voltage-sweep .device{fill:none}footer{margin-top:20px;padding-top:14px;border-top:1px solid #d5e2e8}@media(max-width:640px){main{margin:auto;padding:18px 14px}.tabular-nums{font-size:14px}.text-small{font-size:12px}#mirror-headroom .note.right{font-size:13px}h2{font-size:19px}}
+</style></head><body><main><header><div class="topic-jumps"><a href="../#A5">← 试题 A5</a><a href="../ft/">特征频率 · 六图证明</a><a href="../cmrr/">共模与差模增益</a><a href="../cmrr/#rout">逐管计算 R<sub>out</sub></a></div><h1>电压余度与共源共栅电流镜</h1><p>先看负载和电流镜怎样分配电源电压，再调节输出电压，找出最先离开饱和区的管子。</p></header>
+<section><h2>01　电压余度：还能给负载分多少电压？</h2><p>这个例子假设供电为 1.80 V，电流镜至少需要 0.90 V。负载两端的压降越大，P 点电压越低。余度等于 P 点电压减去 0.90 V。</p><div id='mirror-headroom' class='tabular-nums' lang='zh-CN'>
+  <style>
+    #mirror-headroom { --ink:var(--viz-series-1);max-width:440px;margin:auto; }
+    #mirror-headroom .diagram { position:relative;height:246px; }
+    #mirror-headroom .circuit { position:absolute;left:32%;top:0;transform:translateX(-50%);color:var(--foreground) }
+    #mirror-headroom .note { position:absolute;transform:translateY(-50%);white-space:nowrap; }
+    #mirror-headroom .left { right:calc(68% + 30px); }
+    #mirror-headroom .right { left:calc(32% + 48px); }
+    #mirror-headroom .tap { font-weight:500; }
+    #mirror-headroom .controls { display:grid;gap:calc(var(--font-size-base)*.5); }
+    #mirror-headroom .split { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px; }
+    #mirror-headroom .result { display:flex;gap:8px;align-items:center; }
+    #mirror-headroom .result::before { content:'';height:10px;width:10px;border-radius:50%;background:var(--ink); }
+    #mirror-headroom[data-low] { --ink:var(--orange); }
+  </style>
+  <div class='diagram' role='img' aria-label='负载与电流镜串联，P 是负载与上管 M3 之间的输出点，Y 是 M3 和 M2 之间的连接点。'>
+    <svg class='circuit' width='88' height='246' fill='none' aria-hidden='true' stroke='currentColor' stroke-width='1.6' stroke-linejoin='round'>
+      <path d='M27 14H61 M44 14V34L35 38L53 46L35 54L53 62L35 70L44 74V117H30V143H44V183H30V209H44V228 M30 228H58M35 233H53M40 238H48'/>
+      <path d='M25 114V146M25 130H6M25 180V212M25 196H6'/>
+      <path d='M42 140L36 143L42 146Z M42 206L36 209L42 212Z' fill='currentColor' stroke='none'/>
+      <circle cx='44' cy='96' r='4.4' fill='var(--ink)' stroke='none'/>
+      <circle cx='44' cy='163' r='3.2' fill='currentColor' stroke='none'/>
+      <path d='M66 14H74V83H66' stroke='var(--viz-series-2)' stroke-width='2'/>
+      <path d='M66 109H74V228H66' stroke='var(--ink)' stroke-width='2'/>
+    </svg>
+    <span class='note left' style='top:14px'>1.80 V</span>
+    <span class='note left' style='top:54px'>负载</span>
+    <span class='note left tap' style='top:96px'>P</span>
+    <span class='note left' style='top:130px;right:calc(68% + 46px)'>M₃</span>
+    <span class='note left' style='top:163px'>Y</span>
+    <span class='note left' style='top:196px;right:calc(68% + 46px)'>M₂</span>
+    <span class='note left' style='top:228px'>0 V</span>
+    <span class='note right' style='top:49px'>负载分到 <span data-load>0.90</span> V</span>
+    <span class='note right tap' style='top:96px'>P 点 <span data-node>0.90</span> V</span>
+    <div class='note right' style='top:168px'>电流镜分到 <span data-mirror>0.90</span> V<div class='text-small text-muted'>至少需要 0.90 V</div></div>
+  </div>
+  <div class='controls'>
+    <label class='form-label' for='mirror-load'><span class='split'><span>负载两端电压</span><output for='mirror-load'>0.90 V</output></span></label>
+    <input id='mirror-load' class='form-range' type='range' min='0' max='180' step='5' value='90'>
+    <div class='result' aria-live='polite'><span data-state>电压刚好够，M₃ 处在饱和边界</span></div>
+  </div>
+  <script>
+    (() => {
+      const root = document.getElementById('mirror-headroom');
+      const slider = root.querySelector('input');
+      const volts = value => (value / 100).toFixed(2);
+      function show() {
+        const load = Number(slider.value);
+        const headroom = 180 - load;
+        const margin = headroom - 90;
+        root.querySelector('output').textContent = volts(load) + ' V';
+        slider.setAttribute('aria-valuetext', volts(load) + ' 伏');
+        root.querySelector('[data-load]').textContent = volts(load);
+        root.querySelector('[data-node]').textContent = volts(headroom);
+        root.querySelector('[data-mirror]').textContent = volts(headroom);
+        root.toggleAttribute('data-low', margin < 0);
+        root.querySelector('[data-state]').textContent = margin > 0 ? `高出下限 ${volts(margin)} V，可以维持恒流` : margin < 0 ? `还差 ${volts(-margin)} V，不能维持设定电流` : '电压刚好够，M₃ 处在饱和边界';
+      }
+      function restore(state) {
+        const value = state?.modelContent?.loadCentivolts;
+        slider.value = Number.isInteger(value) && value >= 0 && value <= 180 ? value : 90;
+        show();
+      }
+      slider.addEventListener('input',show);
+      restore();
+    })();
+  </script>
+</div>
+<p>如果把负载压降调到 1.10 V，电流镜就只剩 0.70 V，离保持饱和所需的下限还差 0.20 V。</p></section>
+<section id="sweep"><h2>02　A5：降低输出电压，谁先离开饱和？</h2><p>以下是另一组参数，管号按 A5。参考支路电流为 20 μA，阈值电压取 0.70 V，过驱动电压取 0.20 V。采用匹配长沟道平方律模型，忽略体效应和沟道长度调制。先把输出调到 3 V，再慢慢降低。</p><div id="cascode-voltage-sweep" class="tabular-nums" lang="zh-CN">
+  <style>
+    #cascode-voltage-sweep{--gap:calc(var(--font-size-base)*.5);display:grid;gap:var(--gap);width:100%}
+    #cascode-voltage-sweep .sweep-top{display:flex;align-items:center;flex-wrap:wrap;gap:var(--gap);padding-right:76px}
+    #cascode-voltage-sweep .sweep-top output{font-weight:500}
+    #cascode-voltage-sweep .sweep-track{display:grid;gap:calc(var(--font-size-base)*.18)}
+    #cascode-voltage-sweep .sweep-ends{display:flex;justify-content:space-between}
+    #cascode-voltage-sweep .branches{display:grid;grid-template-columns:1fr clamp(112px,26%,166px) 1.45fr;align-items:stretch;align-self:center;grid-template-rows:40px 33px 76px 33px 76px 28px;row-gap:0;column-gap:var(--gap);width:100%;max-width:580px;margin:auto}
+    #cascode-voltage-sweep .wires{grid-area:1/2/7/3;width:100%;height:286px;color:var(--foreground)}
+    #cascode-voltage-sweep .ref,#cascode-voltage-sweep .out{align-self:center;min-width:0}
+    #cascode-voltage-sweep .ref{grid-column:1;text-align:right}
+    #cascode-voltage-sweep .out{grid-column:3;text-align:left}
+    #cascode-voltage-sweep .ref strong,#cascode-voltage-sweep .out strong{font-weight:500}
+    #cascode-voltage-sweep .node{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:5px}
+    #cascode-voltage-sweep .ref.node{justify-content:flex-end}
+    #cascode-voltage-sweep .status{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+    #cascode-voltage-sweep .level{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+    #cascode-voltage-sweep .status::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--region)}
+    #cascode-voltage-sweep [data-zone="sat"]{--region:var(--viz-series-1)}
+    #cascode-voltage-sweep [data-zone="tri"]{--region:var(--viz-series-2)}
+    #cascode-voltage-sweep [data-zone="edge"]{--region:var(--viz-series-3)}
+    #cascode-voltage-sweep .device{stroke:var(--region)}
+    #cascode-voltage-sweep .howmuch{text-align:center}
+    @media(max-width:421px){#cascode-voltage-sweep .branches{grid-template-columns:minmax(66px,1fr) 104px minmax(110px,1.5fr);column-gap:4px}#cascode-voltage-sweep .sweep-top{padding-right:0}}
+  </style>
+  <div class="sweep-track">
+    <div class="sweep-top"><label for="mirror-output-v">输出电压 V<sub>X</sub></label><output id="mirror-volts" for="mirror-output-v">1.100 V</output></div>
+    <input id="mirror-output-v" class="form-range" type="range" min="0" max="3" step="0.001" value="1.100" aria-label="输出电压，单位伏">
+    <div class="sweep-ends text-small text-muted"><span>0 V</span><span>3 V</span></div>
+  </div>
+  <div class="branches">
+    <svg class="wires" role="img" aria-label="左支 M3 和 M1 栅漏短接，分别固定右支 M4 和 M2 的栅压。Y 是 M4 的源端、M2 的漏端。" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
+      <g transform="translate(6 0)">
+        <path d="M0 1V8 M0 34V94 H13V128H0V203H13V237H0V266 M0 56.5H37V111H19 M0 165.5H37V220H19 M19 92V130 M19 201V239"/>
+        <circle cx="0" cy="21" r="13"/><path d="M0 14V28 M-4 23L0 28L4 23"/>
+        <path d="M3 125L9 128L3 131 M3 234L9 237L3 240 M-10 266H10 M-6 271H6 M-2 276H2"/>
+        <g fill="currentColor" stroke="none"><circle cy="56.5" r="3.3"/><circle cy="165.5" r="3.3"/><circle cx="37" cy="111" r="2.8"/><circle cx="37" cy="220" r="2.8"/></g>
+      </g>
+      <path id="mirror-gate-links" d="M43 111H84 M43 220H84"/>
+      <g id="mirror-output-stack">
+        <path d="M0 56.5V94M0 128V203M0 237V266 M-10 266H10M-6 271H6M-2 276H2"/>
+        <path id="mirror-upper" class="device" data-zone="edge" stroke-width="2.5" d="M0 94H-13V128H0 M-19 92V130 M-4 125L-9 128L-4 131"/>
+        <path id="mirror-lower" class="device" data-zone="sat" stroke-width="2.5" d="M0 203H-13V237H0 M-19 201V239 M-4 234L-9 237L-4 240"/>
+        <circle cy="56.5" r="3.6" fill="var(--background)"/><circle cy="165.5" r="3.5" fill="currentColor"/>
+      </g>
+    </svg>
+    <div class="ref text-muted text-small" style="grid-row:1">20 μA</div>
+    <div class="out" style="grid-row:1">右支 <strong id="mirror-amps">20.00 μA</strong></div>
+    <div class="ref node" style="grid-row:2"><strong>B</strong><span>1.80 V</span></div>
+    <div class="out node" style="grid-row:2"><strong>X</strong><span id="mirror-top">1.100 V</span></div>
+    <div class="ref" style="grid-row:3"><strong>M₃</strong><div class="text-small text-muted">饱和</div></div>
+    <div class="out" style="grid-row:3">
+      <div id="upper-status" data-zone="edge" class="status"><strong>M₄</strong><span>临界</span></div>
+      <div class="level text-small"><span class="text-muted">漏源压</span><span id="upper-drop">0.200 V</span></div>
+      <div class="level text-small"><span class="text-muted">需至少</span><span id="upper-need">0.200 V</span></div>
+    </div>
+    <div class="ref node" style="grid-row:4"><strong>A</strong><span>0.90 V</span></div>
+    <div class="out node" style="grid-row:4"><strong>Y</strong><span id="mirror-middle">0.900 V</span></div>
+    <div class="ref" style="grid-row:5"><strong>M₁</strong><div class="text-small text-muted">饱和</div></div>
+    <div class="out" style="grid-row:5">
+      <div id="lower-status" data-zone="sat" class="status"><strong>M₂</strong><span>饱和</span></div>
+      <div class="level text-small"><span class="text-muted">漏源压</span><span id="lower-drop">0.900 V</span></div>
+      <div class="level text-small"><span class="text-muted">需至少</span><span>0.200 V</span></div>
+    </div>
+    <div class="ref text-small text-muted" style="grid-row:6">0 V</div>
+    <div class="out text-small text-muted" style="grid-row:6">0 V</div>
+  </div>
+  <div class="howmuch text-small" id="mirror-reading" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('cascode-voltage-sweep')
+  const part=selector=>root.querySelector(selector)
+  const slider=part('#mirror-output-v')
+  const volts=value=>value.toFixed(3)+' V'
+  function fit(){
+    const width=part('.wires').getBoundingClientRect().width
+    part('.wires').setAttribute('viewBox',`0 0 ${width} 286`)
+    part('.wires').firstElementChild.setAttribute('transform','translate(14 0)')
+    part('#mirror-output-stack').setAttribute('transform',`translate(${width-12} 0)`)
+    part('#mirror-gate-links').setAttribute('d',`M51 111H${width-31}M51 220H${width-31}`)
+  }
+  function amps(overdrive,drop){
+    const limited=Math.min(overdrive,Math.max(0,drop))
+    return 1000*limited*(overdrive-limited/2)
+  }
+  function updateZone(name,margin){
+    const region=Math.abs(margin)<1e-8?'edge':margin>0?'sat':'tri'
+    const zone=part('#'+name+'-status')
+    zone.dataset.zone=region
+    part('#mirror-'+name).dataset.zone=region
+    zone.querySelector('span').textContent=region==='edge'?'临界':region==='sat'?'饱和':'三极区'
+  }
+  function refresh(){
+    const voltage=Number(slider.value)
+    let low=0,high=Math.min(voltage,0.9)
+    for(let step=0;step<52;step++){
+      const probe=(high+low)/2
+      if(amps(1.1-probe,voltage-probe)>amps(0.2,probe))low=probe
+      else high=probe
+    }
+    const middle=voltage>=1.1?0.9:(high+low)/2
+    const current=amps(0.2,middle)
+    part('#mirror-volts').textContent=volts(voltage)
+    part('#mirror-top').textContent=volts(voltage)
+    part('#mirror-middle').textContent=volts(middle)
+    part('#upper-drop').textContent=volts(voltage-middle)
+    part('#upper-need').textContent=volts(1.1-middle)
+    part('#lower-drop').textContent=volts(middle)
+    part('#mirror-amps').textContent=current.toFixed(2)+' μA'
+    updateZone('upper',voltage-1.1)
+    updateZone('lower',middle-0.2)
+    part('#mirror-reading').textContent='饱和余量　M₄ '+volts(voltage-1.1)+'　·　M₂ '+volts(Math.abs(middle-.2)<1e-8?0:middle-.2)
+  }
+  function restore(state){
+    const value=state?.modelContent?.cascodeVoltage
+    if(Number.isFinite(value)&&value>=0&&value<=3)slider.value=String(value)
+    refresh()
+  }
+  slider.addEventListener('input',refresh)
+  new ResizeObserver(fit).observe(part('.wires'))
+  fit()
+  restore()
+})()
+</script>
+<p>上管 M₄ 的饱和条件是 Vₓ − Vᵧ ≥ V<sub>G4</sub> − Vᵧ − V<sub>TH</sub>，即 Vₓ ≥ 1.80 − 0.70 = 1.10 V。到达这个临界点时，M₂ 的漏源电压仍有 0.90 V，大于所需的 0.20 V，所以先离开饱和的是 M₄。</p></section><footer><a href="../#A5">回到第 5 题</a>　·　<a href="../#A6">下一题：折叠共源共栅输出电阻</a></footer></main></body></html>
